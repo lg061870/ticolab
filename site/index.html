@@ -971,8 +971,13 @@
         }).addTo(landmarkLayer);
       }
 
-      // 2. Dashed connector line from landmark anchor to target pin
-      L.polyline([[lat, lon], [currentLat, currentLng]], {
+      // 2. Dashed line from the landmark to the pin: along the route the address describes (address.route_geometry,
+      //    the streets walked), or straight when the address is not a road route.
+      const routeCoords = data?.address?.route_geometry?.type === 'LineString' ? data.address.route_geometry.coordinates : null;
+      const connector = routeCoords && routeCoords.length >= 2
+        ? [[lat, lon], ...routeCoords.map(([x, y]) => [y, x]), [currentLat, currentLng]]
+        : [[lat, lon], [currentLat, currentLng]];
+      L.polyline(connector, {
         interactive: false,
         color: '#d97706',
         weight: 2,

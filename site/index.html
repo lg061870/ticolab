@@ -519,9 +519,17 @@
       }
     }
 
-    // Initialize map centered at user address (Colegio La Salle)
-    const initialLat = 9.928852500216289;
-    const initialLng = -84.1091912223265;
+    // Initialize map centered at URL ?lat=...&lng=... (or ?lon=...) if valid, else default (Colegio La Salle)
+    const _urlParams = new URLSearchParams(window.location.search);
+    const _paramLat = parseFloat(_urlParams.get('lat'));
+    const _paramLng = parseFloat(_urlParams.get('lng') ?? _urlParams.get('lon'));
+    const _hasValidUrlCoords =
+      Number.isFinite(_paramLat) &&
+      Number.isFinite(_paramLng) &&
+      Math.abs(_paramLat) <= 90 &&
+      Math.abs(_paramLng) <= 180;
+    const initialLat = _hasValidUrlCoords ? _paramLat : 9.928852500216289;
+    const initialLng = _hasValidUrlCoords ? _paramLng : -84.1091912223265;
     let currentLat = initialLat;
     let currentLng = initialLng;
     let selectedLandmarkId = null;

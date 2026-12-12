@@ -958,6 +958,21 @@
       if (!map || !landmarkLayer) return;
       landmarkLayer.clearLayers();
 
+      // 0. Outline of the condominio the pin is in
+      const condo = data?.address?.condo_outline || data?.condo_outline;
+      if (condo?.geometry) {
+        L.geoJSON(condo.geometry, {
+          interactive: false,
+          style: {
+            color: '#2563eb',
+            weight: 2,
+            dashArray: '4,4',
+            fillColor: '#3b82f6',
+            fillOpacity: 0.08
+          }
+        }).addTo(landmarkLayer);
+      }
+
       const lm = data?.address?.components?.landmark;
       if (!lm || lm.used_in_address === false) return;
 

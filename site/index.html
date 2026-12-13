@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -109,7 +109,7 @@
   <div id="statusToast" class="hidden fixed bottom-4 right-4 z-50 px-4 py-2.5 rounded-lg text-xs font-semibold shadow-lg transition-all duration-300"></div>
   <!-- Shown while a request takes > 3 s: the free API host may be waking up -->
   <div id="wakeNotice" role="status" aria-live="polite" class="hidden fixed top-3 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-amber-100 border border-amber-300 text-amber-900 text-xs font-semibold shadow">
-    ⏳ Despertando el servidor… la primera consulta puede tardar unos dos minutos.
+    ⏳ Waking up the server… the first lookup can take about two minutes.
   </div>
 
   <!-- Header -->
@@ -138,14 +138,14 @@
       <!-- Quick Locations Toolbar -->
       <div class="p-3 bg-slate-100 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
         <div class="flex flex-wrap gap-1.5">
-          <button onclick="useGps()" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded font-medium shadow-sm transition flex items-center gap-1">📍 Mi GPS</button>
+          <button onclick="useGps()" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded font-medium shadow-sm transition flex items-center gap-1">📍 My GPS</button>
         </div>
         <form onsubmit="event.preventDefault(); goToPastedCoords(document.getElementById('coordInput').value);" class="w-full flex gap-1.5">
           <input id="coordInput" type="text" autocomplete="off" spellcheck="false"
             onpaste="setTimeout(() => goToPastedCoords(this.value), 0)"
-            placeholder="Pegue lat, long — ej: 9.92673, -84.10506"
+            placeholder="Paste lat, long — e.g. 9.92673, -84.10506"
             class="flex-1 min-w-0 px-2.5 py-1 font-mono bg-white border border-slate-300 rounded focus:outline-none focus:ring-1 focus:ring-emerald-500">
-          <button type="submit" class="px-2.5 py-1 bg-slate-700 hover:bg-slate-800 text-white rounded font-medium shadow-sm transition">Ir</button>
+          <button type="submit" class="px-2.5 py-1 bg-slate-700 hover:bg-slate-800 text-white rounded font-medium shadow-sm transition">Go</button>
         </form>
       </div>
 
@@ -154,24 +154,24 @@
         
         <!-- TOP BORDER: North, Northwest, Northeast -->
         <div class="bg-slate-800 text-slate-200 text-[11px] font-mono font-bold py-1.5 px-3 flex justify-between items-center border-b border-slate-700 shadow-inner z-20">
-          <button onclick="panMap('NW')" title="Desplazar mapa al Noroeste" class="text-slate-400 hover:text-emerald-300 hover:bg-slate-700/80 active:scale-95 px-2 py-0.5 rounded transition cursor-pointer flex items-center gap-1">
-            <span class="text-xs">◤</span> NOROESTE (NW)
+          <button onclick="panMap('NW')" title="Pan map northwest" class="text-slate-400 hover:text-emerald-300 hover:bg-slate-700/80 active:scale-95 px-2 py-0.5 rounded transition cursor-pointer flex items-center gap-1">
+            <span class="text-xs">◤</span> NORTHWEST (NW)
           </button>
-          <button onclick="panMap('N')" title="Desplazar mapa al Norte" class="bg-emerald-600/30 hover:bg-emerald-600 hover:text-white text-emerald-300 border border-emerald-500/50 px-4 py-0.5 rounded shadow-sm tracking-wider flex items-center gap-1.5 font-extrabold text-xs active:scale-95 transition cursor-pointer group">
-            <span class="text-xs group-hover:-translate-y-0.5 transition">▲</span> NORTE (N)
+          <button onclick="panMap('N')" title="Pan map north" class="bg-emerald-600/30 hover:bg-emerald-600 hover:text-white text-emerald-300 border border-emerald-500/50 px-4 py-0.5 rounded shadow-sm tracking-wider flex items-center gap-1.5 font-extrabold text-xs active:scale-95 transition cursor-pointer group">
+            <span class="text-xs group-hover:-translate-y-0.5 transition">▲</span> NORTH (N)
           </button>
-          <button onclick="panMap('NE')" title="Desplazar mapa al Noreste" class="text-slate-400 hover:text-emerald-300 hover:bg-slate-700/80 active:scale-95 px-2 py-0.5 rounded transition cursor-pointer flex items-center gap-1">
-            NORESTE (NE) <span class="text-xs">◥</span>
+          <button onclick="panMap('NE')" title="Pan map northeast" class="text-slate-400 hover:text-emerald-300 hover:bg-slate-700/80 active:scale-95 px-2 py-0.5 rounded transition cursor-pointer flex items-center gap-1">
+            NORTHEAST (NE) <span class="text-xs">◥</span>
           </button>
         </div>
 
         <!-- CENTER ROW: West, Map Canvas, East -->
         <div class="flex-1 flex relative min-h-[480px]">
           <!-- LEFT BORDER: West (Oeste) -->
-          <button onclick="panMap('W')" title="Desplazar mapa al Oeste (West)" class="w-9 bg-slate-800 hover:bg-slate-700 active:bg-emerald-800 text-slate-200 border-r border-slate-700 flex flex-col items-center justify-center gap-6 z-20 shadow-inner cursor-pointer transition group">
+          <button onclick="panMap('W')" title="Pan map west" class="w-9 bg-slate-800 hover:bg-slate-700 active:bg-emerald-800 text-slate-200 border-r border-slate-700 flex flex-col items-center justify-center gap-6 z-20 shadow-inner cursor-pointer transition group">
             <span class="text-xs font-black text-emerald-400 group-hover:text-emerald-200 group-hover:-translate-x-0.5 transition">◀</span>
             <div class="transform -rotate-90 whitespace-nowrap text-[11px] font-mono font-bold tracking-widest text-emerald-300 group-hover:text-white transition">
-              OESTE (W)
+              WEST (W)
             </div>
             <span class="text-xs font-black text-emerald-400 group-hover:text-emerald-200 group-hover:-translate-x-0.5 transition">◀</span>
           </button>
@@ -183,19 +183,19 @@
             <div class="absolute top-3 right-3 bg-white/95 backdrop-blur-sm px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 shadow-md border border-slate-200 z-[400] flex items-center gap-2">
               <label class="flex items-center gap-1.5 cursor-pointer select-none">
                 <input id="toggleMapOverlays" type="checkbox" checked onchange="toggleOverlays(this.checked)" class="rounded text-emerald-600 focus:ring-emerald-500 h-3.5 w-3.5 cursor-pointer">
-                <span>Capas en mapa (Overlays)</span>
+                <span>Map overlays</span>
               </label>
             </div>
             <div class="absolute bottom-3 left-3 bg-white/90 backdrop-blur-sm px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 shadow-md border border-slate-200 z-[400]">
-              Haga clic en cualquier lugar para convertir a Dirección Tica
+              Click anywhere to get its Tico-style address
             </div>
           </div>
 
           <!-- RIGHT BORDER: East (Este) -->
-          <button onclick="panMap('E')" title="Desplazar mapa al Este (East)" class="w-9 bg-slate-800 hover:bg-slate-700 active:bg-emerald-800 text-slate-200 border-l border-slate-700 flex flex-col items-center justify-center gap-6 z-20 shadow-inner cursor-pointer transition group">
+          <button onclick="panMap('E')" title="Pan map east" class="w-9 bg-slate-800 hover:bg-slate-700 active:bg-emerald-800 text-slate-200 border-l border-slate-700 flex flex-col items-center justify-center gap-6 z-20 shadow-inner cursor-pointer transition group">
             <span class="text-xs font-black text-emerald-400 group-hover:text-emerald-200 group-hover:translate-x-0.5 transition">▶</span>
             <div class="transform rotate-90 whitespace-nowrap text-[11px] font-mono font-bold tracking-widest text-emerald-300 group-hover:text-white transition">
-              ESTE (E)
+              EAST (E)
             </div>
             <span class="text-xs font-black text-emerald-400 group-hover:text-emerald-200 group-hover:translate-x-0.5 transition">▶</span>
           </button>
@@ -203,14 +203,14 @@
 
         <!-- BOTTOM BORDER: South, Southwest, Southeast -->
         <div class="bg-slate-800 text-slate-200 text-[11px] font-mono font-bold py-1.5 px-3 flex justify-between items-center border-t border-slate-700 shadow-inner z-20">
-          <button onclick="panMap('SW')" title="Desplazar mapa al Suroeste" class="text-slate-400 hover:text-emerald-300 hover:bg-slate-700/80 active:scale-95 px-2 py-0.5 rounded transition cursor-pointer flex items-center gap-1">
-            <span class="text-xs">◣</span> SUROESTE (SW)
+          <button onclick="panMap('SW')" title="Pan map southwest" class="text-slate-400 hover:text-emerald-300 hover:bg-slate-700/80 active:scale-95 px-2 py-0.5 rounded transition cursor-pointer flex items-center gap-1">
+            <span class="text-xs">◣</span> SOUTHWEST (SW)
           </button>
-          <button onclick="panMap('S')" title="Desplazar mapa al Sur" class="bg-emerald-600/30 hover:bg-emerald-600 hover:text-white text-emerald-300 border border-emerald-500/50 px-4 py-0.5 rounded shadow-sm tracking-wider flex items-center gap-1.5 font-extrabold text-xs active:scale-95 transition cursor-pointer group">
-            <span class="text-xs group-hover:translate-y-0.5 transition">▼</span> SUR (S)
+          <button onclick="panMap('S')" title="Pan map south" class="bg-emerald-600/30 hover:bg-emerald-600 hover:text-white text-emerald-300 border border-emerald-500/50 px-4 py-0.5 rounded shadow-sm tracking-wider flex items-center gap-1.5 font-extrabold text-xs active:scale-95 transition cursor-pointer group">
+            <span class="text-xs group-hover:translate-y-0.5 transition">▼</span> SOUTH (S)
           </button>
-          <button onclick="panMap('SE')" title="Desplazar mapa al Sureste" class="text-slate-400 hover:text-emerald-300 hover:bg-slate-700/80 active:scale-95 px-2 py-0.5 rounded transition cursor-pointer flex items-center gap-1">
-            SURESTE (SE) <span class="text-xs">◢</span>
+          <button onclick="panMap('SE')" title="Pan map southeast" class="text-slate-400 hover:text-emerald-300 hover:bg-slate-700/80 active:scale-95 px-2 py-0.5 rounded transition cursor-pointer flex items-center gap-1">
+            SOUTHEAST (SE) <span class="text-xs">◢</span>
           </button>
         </div>
 
@@ -223,7 +223,7 @@
       <!-- Address Card -->
       <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 space-y-4">
         <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-          <span class="text-xs font-bold text-emerald-600 uppercase tracking-wider">Dirección a la Tica Verificada</span>
+          <span class="text-xs font-bold text-emerald-600 uppercase tracking-wider">Verified Tico-Style Address</span>
           <span id="coordsBadge" class="text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded font-mono">9.92885, -84.10919</span>
         </div>
 
@@ -231,7 +231,7 @@
         <div id="landmarkSelectorSection" class="space-y-1.5 pb-1">
           <div class="flex items-center justify-between">
             <span class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-              <span>📍</span> Punto de Referencia:
+              <span>📍</span> Landmark:
             </span>
             <span id="candidateLandmarksCount" class="text-[10px] text-slate-400 font-medium"></span>
           </div>
@@ -244,9 +244,9 @@
         <!-- Spanish Landmark Address (Everyday / Uber / Delivery) -->
         <div class="space-y-1.5">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold text-slate-500">Para Choferes, Uber & Envíos (Español):</span>
+            <span class="text-xs font-semibold text-slate-500">For drivers, Uber & deliveries (Spanish):</span>
             <button onclick="copyText('addressEs', this)" class="text-xs text-emerald-600 hover:text-emerald-700 font-semibold flex items-center gap-1">
-              📋 Copiar
+              📋 Copy
             </button>
           </div>
           <div id="addressEs" class="p-3 bg-emerald-50/70 border border-emerald-200 rounded-lg text-emerald-950 font-semibold text-sm leading-relaxed">
@@ -258,14 +258,14 @@
         <div id="drivingComparisonSection" hidden class="space-y-1.5">
           <div class="flex items-center justify-between">
             <span class="text-xs font-semibold text-sky-700 flex items-center gap-1.5">
-              <span>🚗</span> Ruta Vehicular Punto a Punto (Comparación OSRM):
+              <span>🚗</span> Point-to-Point Driving Route (OSRM comparison):
             </span>
-            <button id="btnCopyDriving" type="button" aria-label="Copiar dirección vehicular OSRM" class="text-xs text-sky-700 hover:text-sky-800 font-semibold flex items-center gap-1">
-              📋 Copiar
+            <button id="btnCopyDriving" type="button" aria-label="Copy OSRM driving address" class="text-xs text-sky-700 hover:text-sky-800 font-semibold flex items-center gap-1">
+              📋 Copy
             </button>
           </div>
           <div id="drivingAddressEs" class="p-3 bg-sky-50/70 border border-sky-200 rounded-lg text-sky-950 font-medium text-sm leading-relaxed">
-            Calculando ruta vehicular...
+            Calculating driving route...
           </div>
           <div id="drivingMeta" class="text-[11px] text-slate-500 font-mono leading-snug px-0.5"></div>
         </div>
@@ -273,13 +273,13 @@
         <!-- Expat English Address -->
         <div class="space-y-1.5">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold text-slate-500">Expat English Translation:</span>
+            <span class="text-xs font-semibold text-slate-500">English for expats:</span>
             <button onclick="copyText('addressEn', this)" class="text-xs text-emerald-600 hover:text-emerald-700 font-semibold flex items-center gap-1">
               📋 Copy
             </button>
           </div>
           <div id="addressEn" class="p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-slate-800 text-xs leading-relaxed">
-            50 meters south of Colegio La Salle on Street 66, left side. Mata Redonda, San José, 10018
+            50 meters south of Colegio La Salle on 66th Street, left side. Mata Redonda, San José, 10018
           </div>
         </div>
 
@@ -290,22 +290,22 @@
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
           <div>
             <h2 id="debug-trace-heading" class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
-              <span>🔍</span> Cálculo Paso a Paso (Debug)
+              <span>🔍</span> Step-by-Step Calculation (Debug)
             </h2>
-            <p class="text-[11px] text-slate-500">Trazabilidad exacta de cómo el motor resolvió la dirección.</p>
+            <p class="text-[11px] text-slate-500">Exactly how the engine worked out the address.</p>
           </div>
           <div class="flex items-center gap-1.5">
             <button id="btnToggleAllDebug" type="button" aria-expanded="false" class="text-[11px] font-semibold px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
-              Expandir todo
+              Expand all
             </button>
-            <button id="btnCopyDebugJson" type="button" aria-label="Copiar cálculo completo paso a paso" class="text-[11px] font-semibold px-2.5 py-1 rounded bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition inline-flex items-center gap-1">
+            <button id="btnCopyDebugJson" type="button" aria-label="Copy the full step-by-step calculation" class="text-[11px] font-semibold px-2.5 py-1 rounded bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition inline-flex items-center gap-1">
               <svg aria-hidden="true" viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
-              <span class="copy-label">Copiar todo</span>
+              <span class="copy-label">Copy all</span>
             </button>
           </div>
         </div>
         <div id="debugTraceSteps" class="space-y-2 text-xs">
-          <p class="text-slate-400 text-xs">Haga clic en el mapa para inspeccionar los pasos de cálculo...</p>
+          <p class="text-slate-400 text-xs">Click the map to inspect the calculation steps...</p>
         </div>
       </section>
 
@@ -314,12 +314,12 @@
         <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
           <div>
             <h2 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
-              <span>🏠</span> Detalles de Llegada (Personalizar)
+              <span>🏠</span> Arrival Details (Customize)
             </h2>
-            <p class="text-[11px] text-slate-500">Ajuste o agregue detalles físicos del inmueble a la dirección final.</p>
+            <p class="text-[11px] text-slate-500">Adjust or add details about the property to the final address.</p>
           </div>
           <button onclick="resetCustomDetails()" class="text-xs text-slate-500 hover:text-rose-600 font-semibold px-2 py-1 rounded bg-slate-100 hover:bg-rose-50 transition">
-            ↺ Restablecer
+            ↺ Reset
           </button>
         </div>
 
@@ -327,52 +327,52 @@
           <!-- Structure Type -->
           <div>
             <div class="flex items-center justify-between mb-1">
-              <label class="text-[11px] font-semibold text-slate-600">Tipo de Estructura:</label>
-              <label class="flex items-center gap-1 cursor-pointer text-[10px] font-semibold text-emerald-700" title="Incluir en el sticker">
+              <label class="text-[11px] font-semibold text-slate-600">Structure type:</label>
+              <label class="flex items-center gap-1 cursor-pointer text-[10px] font-semibold text-emerald-700" title="Include on the sticker">
                 <input type="checkbox" class="sticker-incl rounded text-emerald-600 focus:ring-emerald-500 h-3 w-3" data-field="structure_type" checked onchange="updateStickerPreview()">
                 Sticker
               </label>
             </div>
             <select id="custStructureType" onchange="onCustomDetailsChange()" class="w-full text-xs px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-emerald-500">
-              <option value="">(Automático / Casa)</option>
-              <option value="casa">Casa</option>
-              <option value="edificio">Edificio</option>
-              <option value="torre">Torre</option>
-              <option value="edificio de apartamentos">Edificio de apartamentos</option>
-              <option value="apartamento">Apartamento</option>
-              <option value="oficina">Oficina</option>
+              <option value="">(Automatic / House)</option>
+              <option value="casa">House</option>
+              <option value="edificio">Building</option>
+              <option value="torre">Tower</option>
+              <option value="edificio de apartamentos">Apartment building</option>
+              <option value="apartamento">Apartment</option>
+              <option value="oficina">Office</option>
               <option value="condominio">Condominio</option>
-              <option value="local">Local Comercial</option>
-              <option value="finca">Finca</option>
-              <option value="quinta">Quinta</option>
-              <option value="bodega">Bodega</option>
-              <option value="portón">Portón / Entrada</option>
-              <option value="ninguno">Ninguno (Omitir palabra)</option>
+              <option value="local">Commercial premises</option>
+              <option value="finca">Farm (finca)</option>
+              <option value="quinta">Country house (quinta)</option>
+              <option value="bodega">Warehouse</option>
+              <option value="portón">Gate / Entrance</option>
+              <option value="ninguno">None (leave the word out)</option>
             </select>
           </div>
 
           <!-- House Number -->
           <div>
             <div class="flex items-center justify-between mb-1">
-              <label class="text-[11px] font-semibold text-slate-600">Número de Casa / Placa:</label>
-              <label class="flex items-center gap-1 cursor-pointer text-[10px] font-semibold text-emerald-700" title="Incluir en el sticker">
+              <label class="text-[11px] font-semibold text-slate-600">House number:</label>
+              <label class="flex items-center gap-1 cursor-pointer text-[10px] font-semibold text-emerald-700" title="Include on the sticker">
                 <input type="checkbox" class="sticker-incl rounded text-emerald-600 focus:ring-emerald-500 h-3 w-3" data-field="housenumber" checked onchange="updateStickerPreview()">
                 Sticker
               </label>
             </div>
-            <input id="custHousenumber" type="text" oninput="onCustomDetailsChange()" placeholder="Ej: #0170, 14-B" class="w-full text-xs px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-emerald-500">
+            <input id="custHousenumber" type="text" oninput="onCustomDetailsChange()" placeholder="e.g. #0170, 14-B" class="w-full text-xs px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-emerald-500">
           </div>
 
           <!-- Parcel / Lot -->
           <div>
             <div class="flex items-center justify-between mb-1">
-              <label class="text-[11px] font-semibold text-slate-600">Lote / Parcela / Finca:</label>
-              <label class="flex items-center gap-1 cursor-pointer text-[10px] font-semibold text-emerald-700" title="Incluir en el sticker">
+              <label class="text-[11px] font-semibold text-slate-600">Lot / Parcel:</label>
+              <label class="flex items-center gap-1 cursor-pointer text-[10px] font-semibold text-emerald-700" title="Include on the sticker">
                 <input type="checkbox" class="sticker-incl rounded text-emerald-600 focus:ring-emerald-500 h-3 w-3" data-field="parcel_number" checked onchange="updateStickerPreview()">
                 Sticker
               </label>
             </div>
-            <input id="custParcel" type="text" oninput="onCustomDetailsChange()" placeholder="Ej: Lote 12, Parcela 4-B" class="w-full text-xs px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-emerald-500">
+            <input id="custParcel" type="text" oninput="onCustomDetailsChange()" placeholder="e.g. Lote 12, Parcela 4-B" class="w-full text-xs px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-emerald-500">
           </div>
         </div>
 
@@ -380,7 +380,7 @@
         <div class="pt-1 border-t border-slate-100 flex items-center justify-between">
           <label class="flex items-center gap-2 cursor-pointer text-xs font-semibold text-slate-700">
             <input id="custIncludeSide" type="checkbox" checked onchange="onCustomDetailsChange()" class="rounded text-emerald-600 focus:ring-emerald-500 h-4 w-4">
-            <span>Incluir lado de la calle (a mano derecha / izquierda)</span>
+            <span>Include side of the street (right / left)</span>
           </label>
         </div>
       </div>
@@ -390,23 +390,23 @@
         <div class="flex items-center justify-between">
           <div>
             <h2 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
-              🏷️ Generador de Stickers & Sobres
+              🏷️ Sticker & Envelope Maker
             </h2>
-            <p class="text-xs text-slate-500">Evite escribir direcciones a mano en bancos, trámites y paquetes.</p>
+            <p class="text-xs text-slate-500">Skip writing your address by hand at banks, offices and on parcels.</p>
           </div>
         </div>
 
         <!-- Recipient input -->
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Nombre del Destinatario / Residente:</label>
-          <input id="recipientName" type="text" value="JOHN DOE" class="w-full text-xs font-semibold px-3 py-2 bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" placeholder="Nombre completo">
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Recipient / resident name:</label>
+          <input id="recipientName" type="text" value="JOHN DOE" class="w-full text-xs font-semibold px-3 py-2 bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" placeholder="Full name">
         </div>
 
         <!-- Live Sticker Preview -->
         <div class="space-y-1.5">
-          <span class="text-xs font-semibold text-slate-500">Vista Previa de Sticker con Código QR de Waze:</span>
+          <span class="text-xs font-semibold text-slate-500">Sticker preview with Waze QR code:</span>
           <div id="stickerPreviewContainer" class="flex justify-center p-2 bg-white rounded-lg border border-slate-200 shadow-inner overflow-hidden">
-            <span class="text-xs text-slate-400 py-6">Cargando sticker...</span>
+            <span class="text-xs text-slate-400 py-6">Loading sticker...</span>
           </div>
         </div>
 
@@ -510,7 +510,7 @@
       const nums = String(text || '').match(/-?\d+(?:\.\d+)?/g);
       const input = document.getElementById('coordInput');
       if (!nums || nums.length < 2) {
-        showNotification('No se reconocen coordenadas. Use el formato: 9.92673, -84.10506', 'error');
+        showNotification('Coordinates not recognized. Use the format: 9.92673, -84.10506', 'error');
         return;
       }
       const at = String(text).match(/@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/);
@@ -519,7 +519,7 @@
       const looksLikeCrLngLat = lat >= -87.5 && lat <= -82 && lng >= 5 && lng <= 11.5;
       if ((Math.abs(lat) > 90 && Math.abs(lng) <= 90) || looksLikeCrLngLat) [lat, lng] = [lng, lat];
       if (!isFinite(lat) || !isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) {
-        showNotification('Coordenadas fuera de rango: ' + text, 'error');
+        showNotification('Coordinates out of range: ' + text, 'error');
         return;
       }
       input.value = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
@@ -606,17 +606,17 @@
 
     function useGps() {
       if (!navigator.geolocation) {
-        showNotification('Geolocalización no soportada en este navegador.', 'error');
+        showNotification('This browser does not support geolocation.', 'error');
         return;
       }
-      showNotification('Buscando su ubicación…', 'success');
+      showNotification('Finding your location…', 'success');
       navigator.geolocation.getCurrentPosition((pos) => {
-        goTo(pos.coords.latitude, pos.coords.longitude, 'Mi Ubicación');
+        goTo(pos.coords.latitude, pos.coords.longitude, 'My Location');
         const acc = Math.round(pos.coords.accuracy || 0);
-        if (acc > 100) showNotification(`Ubicación aproximada (±${acc} m): revise el punto en el mapa.`, 'error');
+        if (acc > 100) showNotification(`Approximate location (±${acc} m): check the point on the map.`, 'error');
       }, (err) => {
-        const why = err.code === 1 ? 'permiso denegado' : err.code === 3 ? 'tiempo agotado' : err.message;
-        showNotification('No se pudo obtener la ubicación GPS: ' + why, 'error');
+        const why = err.code === 1 ? 'permission denied' : err.code === 3 ? 'timed out' : err.message;
+        showNotification('Could not get your GPS location: ' + why, 'error');
       }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
     }
 
@@ -730,7 +730,7 @@
 
         if (!res.ok) {
           const err = await res.json();
-          showNotification(err.message || 'Error al obtener la dirección', 'error');
+          showNotification(err.message || 'Could not get the address', 'error');
           return;
         }
 
@@ -760,14 +760,14 @@
         if (dc) {
           drivingEl.innerText = dc.standard_tico_es;
           const roadList = (dc.roads_traversed && dc.roads_traversed.length > 0)
-            ? `Vía: ${dc.roads_traversed.join(' → ')} · `
+            ? `Via: ${dc.roads_traversed.join(' → ')} · `
             : '';
           drivingMetaEl.innerText = `${roadList}${dc.total_distance_meters}m (${dc.duration_seconds}s)`;
         } else if (data.address.components.landmark?.used_in_address === false) {
-          drivingEl.innerText = 'Sin punto de referencia: esta dirección se da por la calle, un cruce o el poblado más cercano.';
+          drivingEl.innerText = 'No landmark: this address is given by the street, an intersection or the nearest town.';
           drivingMetaEl.innerText = '';
         } else {
-          drivingEl.innerText = 'No disponible para este punto (sin conexión o fuera de red vial OSRM).';
+          drivingEl.innerText = 'Not available for this point (offline or outside the OSRM road network).';
           drivingMetaEl.innerText = '';
         }
       }
@@ -816,7 +816,7 @@
         if (!candidates.some(c => c.id === activeId)) {
           const ph = document.createElement('option');
           ph.value = '';
-          ph.textContent = candidates.length ? '— La dirección no usa punto de referencia —' : '— Sin candidatos —';
+          ph.textContent = candidates.length ? '— The address uses no landmark —' : '— No candidates —';
           ph.selected = true;
           listEl.appendChild(ph);
         }
@@ -831,7 +831,7 @@
         });
         listEl.disabled = candidates.length === 0;
         const countEl = document.getElementById('candidateLandmarksCount');
-        if (countEl) countEl.textContent = candidates.length ? `${candidates.length} candidatos` : '';
+        if (countEl) countEl.textContent = candidates.length ? `${candidates.length} candidates` : '';
       }
 
       // Render Step-by-Step Algorithm Debug Trace
@@ -922,7 +922,7 @@
           fillColor: '#60a5fa',
           fillOpacity: 0.85
         })
-          .bindTooltip(`Punto ajustado (snapped): ${snapped.latitude.toFixed(5)}, ${snapped.longitude.toFixed(5)}`, { direction: 'top' })
+          .bindTooltip(`Snapped point: ${snapped.latitude.toFixed(5)}, ${snapped.longitude.toFixed(5)}`, { direction: 'top' })
           .addTo(landmarkLayer);
 
         L.polyline([[currentLat, currentLng], [snapped.latitude, snapped.longitude]], {
@@ -947,7 +947,7 @@
           fillColor: '#fbbf24',
           fillOpacity: 0.85
         })
-          .bindTooltip(`Centro DB: ${escapeHtml(lm.name)}`, { direction: 'top' })
+          .bindTooltip(`DB center: ${escapeHtml(lm.name)}`, { direction: 'top' })
           .addTo(landmarkLayer);
       }
 
@@ -963,8 +963,8 @@
       const step4 = (data.address.debug_trace || []).find(s => s.step === 4);
       const selMode = data.address.selection_mode || step4?.details?.selection_mode || '';
       const distM = data.address.components.distance_meters;
-      const accessHtml = lm.access_point ? `<br><b>Punto acceso:</b> ${escapeHtml(lm.access_point)}` : '';
-      const modeHtml = selMode ? `<br><b>Modo:</b> ${escapeHtml(selMode)}` : '';
+      const accessHtml = lm.access_point ? `<br><b>Access point:</b> ${escapeHtml(lm.access_point)}` : '';
+      const modeHtml = selMode ? `<br><b>Mode:</b> ${escapeHtml(selMode)}` : '';
 
       const lmMarker = L.marker([lat, lon], { icon, zIndexOffset: 500 })
         .bindTooltip(`${emoji} ${escapeHtml(lm.name)}`, {
@@ -976,8 +976,8 @@
         .bindPopup(
           `<div style="font-size:12px;line-height:1.45;">
             <b>${emoji} ${escapeHtml(lm.name)}</b><br>
-            <b>Categoría:</b> ${escapeHtml(lm.category)} · <b>Tier:</b> ${lm.prominence_tier}<br>
-            <b>Distancia vector:</b> ${distM}m${accessHtml}${modeHtml}<br>
+            <b>Category:</b> ${escapeHtml(lm.category)} · <b>Tier:</b> ${lm.prominence_tier}<br>
+            <b>Straight-line distance:</b> ${distM}m${accessHtml}${modeHtml}<br>
             <span style="color:#64748b;font-size:11px;">${lat.toFixed(5)}, ${lon.toFixed(5)}</span>
           </div>`
         )
@@ -1000,23 +1000,23 @@
       container.innerHTML = '';
       if (toggleBtn) {
         toggleBtn.setAttribute('aria-expanded', 'false');
-        toggleBtn.textContent = 'Expandir todo';
+        toggleBtn.textContent = 'Expand all';
       }
 
       if (!steps || steps.length === 0) {
         const emptyMsg = document.createElement('p');
         emptyMsg.className = 'text-slate-400 text-xs';
-        emptyMsg.textContent = 'Sin datos de traza disponibles para esta respuesta.';
+        emptyMsg.textContent = 'No trace data for this response.';
         container.appendChild(emptyMsg);
         // In production the trace is served only with the debug key (X-Debug-Key). It is kept in this
         // browser's localStorage, never in the URL (which analytics would record).
         const form = document.createElement('form');
         form.className = 'flex items-center gap-1.5 pt-1';
         form.innerHTML = `
-          <input type="password" autocomplete="off" placeholder="Clave de depuración"
+          <input type="password" autocomplete="off" placeholder="Debug key"
             class="flex-1 px-2 py-1 text-xs border border-slate-300 rounded focus:outline-none focus:ring-1 focus:ring-emerald-500">
-          <button type="submit" class="text-[11px] font-semibold px-2 py-1 rounded bg-slate-800 text-white">Usar clave</button>
-          <button type="button" class="text-[11px] font-semibold px-2 py-1 rounded bg-slate-100 text-slate-700">Olvidar</button>`;
+          <button type="submit" class="text-[11px] font-semibold px-2 py-1 rounded bg-slate-800 text-white">Use key</button>
+          <button type="button" class="text-[11px] font-semibold px-2 py-1 rounded bg-slate-100 text-slate-700">Forget</button>`;
         const [keyInput, , forgetBtn] = form.querySelectorAll('input, button');
         form.addEventListener('submit', (ev) => {
           ev.preventDefault();
@@ -1027,7 +1027,7 @@
         });
         forgetBtn.addEventListener('click', () => {
           localStorage.removeItem(DEBUG_KEY_STORE);
-          showNotification('Clave de depuración olvidada.', 'success');
+          showNotification('Debug key forgotten.', 'success');
         });
         container.appendChild(form);
         return;
@@ -1058,7 +1058,7 @@
 
         const badge = document.createElement('span');
         badge.className = 'inline-block px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-mono text-[10px] font-bold';
-        badge.textContent = `Paso ${stepItem.step}`;
+        badge.textContent = `Step ${stepItem.step}`;
 
         const nameSpan = document.createElement('span');
         nameSpan.className = 'font-bold text-slate-800';
@@ -1080,7 +1080,7 @@
 
         const pre = document.createElement('pre');
         pre.setAttribute('role', 'region');
-        pre.setAttribute('aria-label', `Detalles Paso ${stepItem.step}: ${stepItem.name}`);
+        pre.setAttribute('aria-label', `Step ${stepItem.step} details: ${stepItem.name}`);
         pre.setAttribute('tabindex', '0');
         pre.className = 'bg-slate-900 text-emerald-200 rounded-md p-2.5 text-[11px] font-mono overflow-x-auto max-h-60 leading-relaxed';
 
@@ -1095,17 +1095,17 @@
         // Sibling copy button positioned in top-right (never nested inside <summary>)
         const stepCopyBtn = document.createElement('button');
         stepCopyBtn.type = 'button';
-        stepCopyBtn.setAttribute('aria-label', `Copiar Paso ${stepItem.step}: ${stepItem.name}`);
+        stepCopyBtn.setAttribute('aria-label', `Copy step ${stepItem.step}: ${stepItem.name}`);
         stepCopyBtn.className = 'absolute top-2 right-2 p-1 rounded bg-white hover:bg-emerald-50 text-slate-500 hover:text-emerald-700 border border-slate-200 hover:border-emerald-300 shadow-xs transition';
         stepCopyBtn.innerHTML = COPY_ICON_SVG;
         stepCopyBtn.addEventListener('click', async () => {
           try {
             await navigator.clipboard.writeText(JSON.stringify(stepItem, null, 2));
             stepCopyBtn.innerHTML = CHECK_ICON_SVG;
-            showNotification(`Paso ${stepItem.step} copiado al portapapeles`, 'success');
+            showNotification(`Step ${stepItem.step} copied to the clipboard`, 'success');
             setTimeout(() => { stepCopyBtn.innerHTML = COPY_ICON_SVG; }, 1800);
           } catch (err) {
-            showNotification('No se pudo copiar al portapapeles', 'error');
+            showNotification('Could not copy to the clipboard', 'error');
           }
         });
 
@@ -1125,7 +1125,7 @@
             d.open = expand;
           });
           btnToggleAll.setAttribute('aria-expanded', String(expand));
-          btnToggleAll.textContent = expand ? 'Colapsar todo' : 'Expandir todo';
+          btnToggleAll.textContent = expand ? 'Collapse all' : 'Expand all';
         });
 
         container.addEventListener('toggle', (event) => {
@@ -1133,7 +1133,7 @@
             const allDetails = Array.from(container.querySelectorAll('details.debug-trace-item'));
             const allOpen = allDetails.length > 0 && allDetails.every(d => d.open);
             btnToggleAll.setAttribute('aria-expanded', String(allOpen));
-            btnToggleAll.textContent = allOpen ? 'Colapsar todo' : 'Expandir todo';
+            btnToggleAll.textContent = allOpen ? 'Collapse all' : 'Expand all';
           }
         }, { capture: true });
       }
@@ -1145,7 +1145,7 @@
           if (!text) return;
           navigator.clipboard.writeText(text);
           const orig = btnCopyDriving.innerHTML;
-          btnCopyDriving.innerHTML = '✅ Copiado!';
+          btnCopyDriving.innerHTML = '✅ Copied!';
           setTimeout(() => { btnCopyDriving.innerHTML = orig; }, 1800);
         });
       }
@@ -1154,7 +1154,7 @@
       if (btnCopyDebug) {
         btnCopyDebug.addEventListener('click', async () => {
           if (!currentData?.address?.debug_trace) {
-            showNotification('No hay datos de traza para copiar todavía.', 'error');
+            showNotification('No trace data to copy yet.', 'error');
             return;
           }
           const fullPayload = {
@@ -1170,12 +1170,12 @@
             const labelEl = btnCopyDebug.querySelector('.copy-label');
             if (labelEl) {
               const orig = labelEl.textContent;
-              labelEl.textContent = 'Copiado';
+              labelEl.textContent = 'Copied';
               setTimeout(() => { labelEl.textContent = orig; }, 1800);
             }
-            showNotification('Traza completa copiada al portapapeles', 'success');
+            showNotification('Full trace copied to the clipboard', 'success');
           } catch (err) {
-            showNotification('No se pudo copiar al portapapeles', 'error');
+            showNotification('Could not copy to the clipboard', 'error');
           }
         });
       }
@@ -1305,7 +1305,7 @@
         a.remove();
         window.URL.revokeObjectURL(url);
       } catch (err) {
-        showNotification('Error al descargar el PDF: ' + err.message, 'error');
+        showNotification('Could not download the PDF: ' + err.message, 'error');
       }
     }
 
@@ -1313,7 +1313,7 @@
       const text = document.getElementById(elementId).innerText;
       navigator.clipboard.writeText(text);
       const originalText = btn.innerHTML;
-      btn.innerHTML = '✅ Copiado!';
+      btn.innerHTML = '✅ Copied!';
       setTimeout(() => {
         btn.innerHTML = originalText;
       }, 2000);

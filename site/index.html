@@ -185,6 +185,25 @@
                 <input id="toggleMapOverlays" type="checkbox" checked onchange="toggleOverlays(this.checked)" class="rounded text-emerald-600 focus:ring-emerald-500 h-3.5 w-3.5 cursor-pointer">
                 <span>Map overlays</span>
               </label>
+              <button id="enclaveToggleBtn" type="button" onclick="EnclaveEditor.togglePanel()" class="hidden ml-2 pl-2 border-l border-slate-300 text-violet-700 hover:text-violet-900 cursor-pointer">Enclaves</button>
+            </div>
+            <!-- Wealthy Enclave editor (local development only: shown when the API allows saving) -->
+            <div id="enclavePanel" class="hidden absolute top-12 right-3 w-72 bg-white/95 backdrop-blur-sm rounded-lg shadow-lg border border-violet-200 z-[450] text-xs text-slate-700">
+              <div class="px-3 py-2 border-b border-violet-100 flex items-center justify-between">
+                <span class="font-bold text-violet-800">Wealthy Enclaves</span>
+                <label class="flex items-center gap-1 cursor-pointer select-none">
+                  <input id="enclaveSatellite" type="checkbox" onchange="EnclaveEditor.setSatellite(this.checked)" class="h-3 w-3"> Satellite
+                </label>
+              </div>
+              <div id="enclaveList" class="px-3 py-2 space-y-1 max-h-48 overflow-y-auto"></div>
+              <div id="enclaveDrawHelp" class="hidden px-3 py-2 bg-violet-50 border-t border-violet-100 leading-snug"></div>
+              <div class="px-3 py-2 border-t border-violet-100 flex flex-wrap gap-2">
+                <button id="enclaveNewBtn" type="button" onclick="EnclaveEditor.startNew()" class="px-2 py-1 rounded bg-violet-600 text-white hover:bg-violet-700">New enclave</button>
+                <button id="enclaveFinishBtn" type="button" onclick="EnclaveEditor.finish()" class="hidden px-2 py-1 rounded bg-emerald-600 text-white hover:bg-emerald-700">Finish outline</button>
+                <button id="enclaveCancelBtn" type="button" onclick="EnclaveEditor.cancel()" class="hidden px-2 py-1 rounded bg-slate-200 hover:bg-slate-300">Cancel</button>
+                <button id="enclaveSaveBtn" type="button" onclick="EnclaveEditor.save()" class="px-2 py-1 rounded bg-slate-800 text-white hover:bg-slate-900 disabled:opacity-40" disabled>Save list</button>
+              </div>
+              <div id="enclaveStatus" class="px-3 pb-2 text-[11px] text-slate-500"></div>
             </div>
             <div class="absolute bottom-3 left-3 bg-white/90 backdrop-blur-sm px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 shadow-md border border-slate-200 z-[400]">
               Click anywhere to get its Tico-style address
@@ -463,6 +482,7 @@
 
       // On map click
       map.on('click', (e) => {
+        if (EnclaveEditor.handleMapClick(e)) return;
         selectedLandmarkId = null;
         setCoordinates(e.latlng.lat, e.latlng.lng);
       });
@@ -477,6 +497,7 @@
       // Fetch initial
       setCoordinates(initialLat, initialLng);
       setTimeout(() => { map.invalidateSize(); }, 250);
+      EnclaveEditor.init();
 
       // Recipient name live update
       document.getElementById('recipientName').addEventListener('input', () => {
@@ -1318,6 +1339,205 @@
         btn.innerHTML = originalText;
       }, 2000);
     }
+  </script>
+  <script>
+    // Wealthy Enclave editor. The API offers it only on a local development server (GET /api/v1/enclaves -> editable).
+    // Draw: "New enclave", click the corners, "Finish outline" (or click the first corner), name it, "Save list".
+    // Edit: "Edit" on a listed enclave, drag its corners, click a small midpoint dot to add a corner,
+    // right-click a corner to remove it. Saving writes the database table and config/wealthy-enclaves.geojson.
+    const EnclaveEditor = (() => {
+      const API = (window.TICO_API || '') + '/api/v1/enclaves';
+      let enclaves = [];          // [{ slug, name, latlngs: [[lat, lng], ...] }]
+      let layer = null;           // outlines of all enclaves
+      let editLayer = null;       // the corners and edges being drawn or edited
+      let satellite = null;
+      let mode = null;            // null | 'draw' | 'edit'
+      let working = [];           // corners of the outline being drawn or edited
+      let editIndex = -1;         // which enclave is being edited (-1 = a new one)
+      let dirty = false;
+      let enabled = false;
+      const $ = (id) => document.getElementById(id);
+
+      async function init() {
+        try {
+          const r = await fetch(API);
+          if (!r.ok) return;
+          const data = await r.json();
+          if (!data.editable) return;
+          enabled = true;
+          enclaves = (data.features || []).map(fromFeature);
+          layer = L.layerGroup().addTo(map);
+          editLayer = L.layerGroup().addTo(map);
+          $('enclaveToggleBtn').classList.remove('hidden');
+          render();
+        } catch (_) { /* no editor */ }
+      }
+      const fromFeature = (f) => ({
+        slug: f.properties.slug, name: f.properties.name,
+        latlngs: f.geometry.coordinates[0].slice(0, -1).map(([lng, lat]) => [lat, lng])
+      });
+      const toFeature = (e) => ({
+        type: 'Feature', properties: { slug: e.slug, name: e.name },
+        geometry: { type: 'Polygon', coordinates: [[...e.latlngs, e.latlngs[0]].map(([lat, lng]) => [lng, lat])] }
+      });
+
+      function togglePanel() {
+        const p = $('enclavePanel');
+        p.classList.toggle('hidden');
+      }
+      let streetLayers = [];
+      function setSatellite(on) {
+        if (on) {
+          satellite = satellite || L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+            attribution: 'Imagery &copy; Esri', maxZoom: 19
+          });
+          // Swap the street map out (it is opaque), keep the outlines and markers on top.
+          streetLayers = [];
+          map.eachLayer(l => { if (l instanceof L.TileLayer && l !== satellite) streetLayers.push(l); });
+          streetLayers.forEach(l => map.removeLayer(l));
+          satellite.addTo(map);
+        } else {
+          if (satellite) map.removeLayer(satellite);
+          streetLayers.forEach(l => l.addTo(map));
+          streetLayers = [];
+        }
+      }
+      function status(msg, isError = false) {
+        const el = $('enclaveStatus');
+        el.textContent = msg || '';
+        el.className = 'px-3 pb-2 text-[11px] ' + (isError ? 'text-red-600' : 'text-slate-500');
+      }
+
+      function render() {
+        layer.clearLayers();
+        enclaves.forEach((e, i) => {
+          if (mode === 'edit' && i === editIndex) return;
+          L.polygon(e.latlngs, { color: '#7c3aed', weight: 2, dashArray: '6 4', fillOpacity: 0.08 })
+            .bindTooltip(e.name, { sticky: true }).addTo(layer);
+        });
+        const list = $('enclaveList');
+        list.innerHTML = enclaves.length ? '' : '<div class="text-slate-400">No enclaves yet.</div>';
+        enclaves.forEach((e, i) => {
+          const row = document.createElement('div');
+          row.className = 'flex items-center gap-2';
+          row.innerHTML = `<span class="flex-1 truncate font-semibold">${e.name.replace(/</g, '&lt;')}</span>
+            <span class="text-slate-400">${e.latlngs.length} pts</span>`;
+          const mk = (label, fn, cls) => {
+            const b = document.createElement('button');
+            b.type = 'button'; b.textContent = label; b.className = cls; b.onclick = fn;
+            b.disabled = mode !== null; row.appendChild(b);
+          };
+          mk('Go', () => map.fitBounds(L.polygon(e.latlngs).getBounds(), { padding: [20, 20] }), 'text-slate-600 hover:underline disabled:opacity-40');
+          mk('Edit', () => startEdit(i), 'text-violet-700 hover:underline disabled:opacity-40');
+          mk('Delete', () => remove(i), 'text-red-600 hover:underline disabled:opacity-40');
+          list.appendChild(row);
+        });
+        renderWorking();
+        $('enclaveNewBtn').classList.toggle('hidden', mode !== null);
+        $('enclaveFinishBtn').classList.toggle('hidden', mode === null);
+        $('enclaveCancelBtn').classList.toggle('hidden', mode === null);
+        $('enclaveSaveBtn').disabled = !dirty || mode !== null;
+        $('enclaveFinishBtn').textContent = mode === 'edit' ? 'Done editing' : 'Finish outline';
+        const help = $('enclaveDrawHelp');
+        help.classList.toggle('hidden', mode === null);
+        help.textContent = mode === 'draw'
+          ? `Click the map to add corners (${working.length} so far). Click the first corner or "Finish outline" to close it. Drag a corner to move it; right-click it to remove it.`
+          : 'Drag corners to move them, click a small dot on an edge to add a corner, right-click a corner to remove it.';
+      }
+
+      function renderWorking() {
+        editLayer.clearLayers();
+        if (mode === null || working.length === 0) return;
+        const shape = mode === 'edit' || working.length >= 3
+          ? L.polygon(working, { color: '#16a34a', weight: 2, fillOpacity: 0.1 })
+          : L.polyline(working, { color: '#16a34a', weight: 2 });
+        shape.addTo(editLayer);
+        working.forEach((ll, i) => {
+          const m = L.marker(ll, {
+            draggable: true,
+            icon: L.divIcon({ className: '', iconSize: [12, 12], iconAnchor: [6, 6],
+              html: `<div style="width:12px;height:12px;border-radius:50%;background:${i === 0 ? '#16a34a' : '#fff'};border:2px solid #16a34a"></div>` })
+          }).addTo(editLayer);
+          m.on('drag', (ev) => { const p = ev.target.getLatLng(); working[i] = [p.lat, p.lng]; shape.setLatLngs(working); });
+          m.on('dragend', () => renderWorking());
+          m.on('contextmenu', () => { working.splice(i, 1); render(); });
+          m.on('click', () => { if (mode === 'draw' && i === 0 && working.length >= 3) finish(); });
+        });
+        if (mode === 'edit' || working.length >= 3) {
+          working.forEach((a, i) => {
+            const b = working[(i + 1) % working.length];
+            if (mode === 'draw' && i === working.length - 1) return;
+            const mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+            L.circleMarker(mid, { radius: 4, color: '#16a34a', weight: 1, fillColor: '#bbf7d0', fillOpacity: 1 })
+              .on('click', (ev) => { L.DomEvent.stop(ev); working.splice(i + 1, 0, mid); render(); })
+              .addTo(editLayer);
+          });
+        }
+      }
+
+      function handleMapClick(e) {
+        if (!enabled || mode === null) return false;
+        if (mode === 'draw') {
+          working.push([e.latlng.lat, e.latlng.lng]);
+          render();
+        }
+        return true; // never geocode while drawing or editing
+      }
+
+      function startNew() {
+        mode = 'draw'; working = []; editIndex = -1;
+        status('Drawing a new enclave.');
+        render();
+      }
+      function startEdit(i) {
+        mode = 'edit'; editIndex = i; working = enclaves[i].latlngs.map(p => [...p]);
+        status(`Editing ${enclaves[i].name}.`);
+        render();
+      }
+      function finish() {
+        if (working.length < 3) { status('An outline needs at least 3 corners.', true); return; }
+        if (mode === 'draw') {
+          const name = (prompt('Name of this enclave (e.g. Las Catalinas):') || '').trim();
+          if (!name) { status('Give the enclave a name to keep it.', true); return; }
+          enclaves.push({ slug: '', name, latlngs: working });
+        } else {
+          enclaves[editIndex].latlngs = working;
+        }
+        mode = null; working = []; editIndex = -1; dirty = true;
+        status('Not saved yet: press "Save list".');
+        render();
+      }
+      function cancel() {
+        mode = null; working = []; editIndex = -1;
+        status(dirty ? 'Not saved yet: press "Save list".' : '');
+        render();
+      }
+      function remove(i) {
+        if (!confirm(`Delete the enclave "${enclaves[i].name}"? It is removed for good once you save the list.`)) return;
+        enclaves.splice(i, 1); dirty = true;
+        status('Not saved yet: press "Save list".');
+        render();
+      }
+      async function save() {
+        try {
+          const r = await fetch(API, {
+            method: 'PUT', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ type: 'FeatureCollection', features: enclaves.map(toFeature) })
+          });
+          const data = await r.json();
+          if (!r.ok) { status(data.message || 'Could not save.', true); return; }
+          enclaves = (data.features || []).map(fromFeature);
+          dirty = false;
+          status(`Saved ${enclaves.length} enclave(s) to the database and config/wealthy-enclaves.geojson.`);
+          render();
+        } catch (err) {
+          status('Could not save: ' + err.message, true);
+        }
+      }
+      window.addEventListener('beforeunload', (e) => { if (dirty || mode !== null) { e.preventDefault(); e.returnValue = ''; } });
+
+      return { init, togglePanel, setSatellite, handleMapClick, startNew, finish, cancel, save };
+    })();
   </script>
 </body>
 </html>
